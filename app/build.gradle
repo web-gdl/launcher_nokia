@@ -1,0 +1,35 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "org.retrolcd.launcher"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "org.retrolcd.launcher"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // Sin dependencias: ni AndroidX, ni Google Play Services, ni SDKs de terceros.
+    dependenciesInfo {
+        includeInApk false
+        includeInBundle false
+    }
+}
