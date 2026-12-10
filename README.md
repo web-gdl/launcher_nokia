@@ -2,7 +2,9 @@
 
 Launcher para Android **ultraligero (57 KB), sin permisos y sin rastreo**. Convierte tu smartphone en un teléfono clásico con pantalla LCD, teclas de función y teclado T9.
 
-**[⬇️ Descargar APK](https://github.com/web-gdl/launcher_nokia/releases/latest/download/RetroLCD.apk)** · [Todas las versiones](https://github.com/web-gdl/launcher_nokia/releases) · Android 6.0 o superior
+**[⬇️ Descargar APK (v1.0, 57 KB)](https://github.com/web-gdl/launcher_nokia/raw/main/descargas/RetroLCD.apk)** · Android 6.0 o superior
+
+SHA-256: `15354eae097b16458cf3e6ac242b2ac30efb7636ce04db5816d95060ee816d62`
 
 <p>
 <img src="docs/capturas/01-inicio.png" width="200" alt="Pantalla de inicio">
@@ -55,7 +57,7 @@ Retro LCD **no reutiliza código, imágenes, sonidos ni marcas** de esa app. Est
 
 ## Instalar
 
-1. Descarga [RetroLCD.apk](https://github.com/web-gdl/launcher_nokia/releases/latest/download/RetroLCD.apk) en el teléfono y ábrelo. Si Android lo pide, permite instalar apps de esta fuente.
+1. Descarga [RetroLCD.apk](https://github.com/web-gdl/launcher_nokia/raw/main/descargas/RetroLCD.apk) en el teléfono y ábrelo. Si Android lo pide, permite instalar apps de esta fuente.
 2. Pulsa Inicio y elige **Retro LCD** como launcher. También puedes hacerlo en Ajustes → Launcher predeterminado.
 3. Para volver atrás, cambia el launcher predeterminado en los ajustes de Android y desinstala la app.
 
