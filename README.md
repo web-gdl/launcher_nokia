@@ -1,10 +1,10 @@
 # Retro LCD Launcher
 
-Launcher para Android **ultraligero (57 KB), sin permisos y sin rastreo**. Convierte tu smartphone en un teléfono clásico con pantalla LCD, teclas de función y teclado T9.
+Launcher para Android **ultraligero (61 KB), sin permisos y sin rastreo**. Convierte tu smartphone en un teléfono clásico con pantalla LCD, teclas de función y teclado T9.
 
-**[⬇️ Descargar APK (v1.0, 57 KB)](https://github.com/web-gdl/launcher_nokia/raw/main/descargas/RetroLCD.apk)** · Android 6.0 o superior
+**[⬇️ Descargar APK (v1.1, 61 KB)](https://github.com/web-gdl/launcher_nokia/raw/main/descargas/RetroLCD.apk)** · Android 6.0 o superior
 
-SHA-256: `15354eae097b16458cf3e6ac242b2ac30efb7636ce04db5816d95060ee816d62`
+SHA-256: `2e0a04c69b42e44e7269ffccfa4dbfb32875d089a3c1f4c23194c768b41e4c57`
 
 <p>
 <img src="docs/capturas/01-inicio.png" width="200" alt="Pantalla de inicio">
@@ -20,6 +20,16 @@ SHA-256: `15354eae097b16458cf3e6ac242b2ac30efb7636ce04db5816d95060ee816d62`
 </p>
 
 > Las capturas se generaron en un simulador de Android (Robolectric), con apps de ejemplo y en inglés. En un teléfono real se ven el operador, la fecha en tu idioma, la batería y la cobertura.
+
+## Diseño
+
+Todo el aspecto "realista" se dibuja en código, sin una sola imagen:
+
+- **LCD:** retroiluminación con el centro más claro, retícula de píxeles, sombra de cada píxel sobre el fondo (como en las pantallas reales), sombra interior en los bordes y reflejo de cristal en diagonal.
+- **Teclas 3D:** sombra proyectada, canto lateral, degradado, brillo especular y filo de luz. Al pulsarlas se hunden.
+- **Cruceta** basculante con botón central de aro metálico; auriculares verde y rojo para llamar y colgar.
+- **Carcasa** con luz cenital, viñeta y reflejos laterales, y marco negro brillante alrededor de la pantalla.
+- **Pantalla completa:** oculta las barras de Android y dibuja su propia barra de estado dentro del LCD.
 
 ## Por qué existe
 
@@ -40,7 +50,7 @@ Retro LCD **no reutiliza código, imágenes, sonidos ni marcas** de esa app. Est
 
 | | |
 |---|---|
-| APK firmado | **≈ 57 KB** (frente a 41,3 MB del original) |
+| APK firmado | **≈ 61 KB** (frente a 41,3 MB del original) |
 | Código | ~1.500 líneas de Java, 13 clases |
 | Recursos | fuente VT323 (50 KB, OFL) + icono vectorial |
 
@@ -93,6 +103,7 @@ app/src/main/java/org/retrolcd/launcher/
   SnakeScreen.java    juego de la serpiente
   AppRepo.java        apps instaladas + búsqueda T9
   Glyphs.java         iconos pixel-art propios
+  Skin.java           acabados: carcasa, marco, cristal y teclas 3D
 ```
 
 ## Licencia

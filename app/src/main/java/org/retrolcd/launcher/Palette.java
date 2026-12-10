@@ -15,5 +15,13 @@ final class Palette {
             new Palette("Nocturno", 0xFF0C140C, 0xFF7CF06B),
     };
 
+    private Palette shadow;
+
+    /** Paleta para la "sombra" de los píxeles: tinta translúcida y fondo invisible. */
+    static Palette shadowOf(Palette p) {
+        if (p.shadow == null) p.shadow = new Palette(p.name, 0x00000000, (p.ink & 0x00FFFFFF) | 0x33000000);
+        return p.shadow;
+    }
+
     static Palette get(int i) { return ALL[(i < 0 || i >= ALL.length) ? 0 : i]; }
 }

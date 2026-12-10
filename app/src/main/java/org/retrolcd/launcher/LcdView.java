@@ -152,6 +152,7 @@ final class LcdView extends View {
         pal = Palette.get(i);
         iconCache.clear();
         gridPaint.setShader(null);
+        backlight = null;
         invalidate();
     }
 
@@ -197,6 +198,7 @@ final class LcdView extends View {
         scale = w / W;
         logicalH = h / scale;
         gridPaint.setShader(null);
+        backlight = null;
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
@@ -204,10 +206,41 @@ final class LcdView extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        c.drawColor(pal.bg);
+        int w = getWidth(), h = getHeight();
+        // 1) Retroiluminación: el centro algo más claro que los bordes.
+        if (backlight == null || backlightFor != pal) {
+            backlightFor = pal;
+            backlight = new android.graphics.RadialGradient(w * 0.5f, h * 0.42f, Math.max(w, h) * 0.78f,
+                    new int[]{Skin.shade(pal.bg, 1.10f), pal.bg, Skin.shade(pal.bg, 0.80f)},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
+        }
+        layerPaint.setShader(backlight);
+        c.drawRect(0, 0, w, h, layerPaint);
         if (prefs.grid()) drawGrid(c);
+
         c.save();
         c.scale(scale, scale);
+        // 2) Sombra de los píxeles sobre el fondo del LCD (como en las pantallas reales).
+        Palette real = pal;
+        pal = Palette.shadowOf(real);
+        c.save();
+        c.translate(0.9f, 1.2f);
+        drawContent(c);
+        c.restore();
+        pal = real;
+        // 3) Contenido.
+        drawContent(c);
+        c.restore();
+
+        // 4) Cristal: sombra interior en los bordes y reflejo diagonal.
+        Skin.glass(c, w, h, getResources().getDisplayMetrics().density, layerPaint);
+    }
+
+    private android.graphics.RadialGradient backlight;
+    private Palette backlightFor;
+    private final Paint layerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private void drawContent(Canvas c) {
         Screen s = top();
         statusBar(c);
         c.save();
@@ -217,9 +250,8 @@ final class LcdView extends View {
         softKeys(c, s.softL(), s.softC(), s.softR());
         if (notice != null) {
             if (SystemClock.uptimeMillis() < noticeUntil) drawNotice(c);
-            else notice = null;
+            else if (pal == Palette.get(prefs.theme())) notice = null;
         }
-        c.restore();
     }
 
     /** Retícula de puntos tipo matriz LCD, en píxeles reales (barata: un shader de 3x3). */

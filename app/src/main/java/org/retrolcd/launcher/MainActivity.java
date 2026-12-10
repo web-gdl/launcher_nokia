@@ -48,24 +48,30 @@ public final class MainActivity extends Activity implements KeypadView.Listener 
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF101214);
-        int m = dp(10);
+        root.setBackground(Skin.body());
+        int m = dp(12);
 
         lcd = new LcdView(this, prefs, repo);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 54f);
         lp.setMargins(m, m, m, m / 2);
-        final float corner = dp(14);
+        final float corner = dp(12);
         lcd.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
                 o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corner);
             }
         });
         lcd.setClipToOutline(true);
-        root.addView(lcd, lp);
+        // Marco negro brillante alrededor de la pantalla.
+        android.widget.FrameLayout bezel = new android.widget.FrameLayout(this);
+        int bp = dp(7);
+        bezel.setPadding(bp, bp, bp, bp + dp(2));
+        bezel.setBackground(Skin.bezel(corner + bp, getResources().getDisplayMetrics().density));
+        bezel.addView(lcd, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        root.addView(bezel, lp);
 
         keypad = new KeypadView(this, this);
         LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 46f);
-        kp.setMargins(m / 2, 0, m / 2, m / 2);
+        kp.setMargins(m / 2, dp(4), m / 2, m);
         root.addView(keypad, kp);
 
         // Respetar el recorte de la cámara: el hueco queda como marco negro, no tapa el LCD.

@@ -36,9 +36,9 @@ final class KeypadView extends View {
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        float pad = Math.min(w, h) * 0.02f;
+        float pad = Math.min(w, h) * 0.03f;
         float row = h / 6f, colW = w / 3f;
-        radius = row * 0.22f;
+        radius = row * 0.30f;
         softL.set(pad, pad, colW - pad, row - pad / 2);
         call.set(pad, row + pad / 2, colW - pad, 2 * row - pad);
         softR.set(2 * colW + pad, pad, w - pad, row - pad / 2);
@@ -101,45 +101,63 @@ final class KeypadView extends View {
     }
 
     private void key(Canvas c, RectF r, int k) {
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(pressed == k ? KEY_ON : KEY);
-        c.drawRoundRect(r, radius, radius, p);
+        Skin.key(c, r, radius, pressed == k, p);
     }
 
-    private void bar(Canvas c, RectF r, int color) {
+    private float dy(int k, RectF r) { return pressed == k ? r.height() * 0.02f : 0; }
+
+    /** Auricular (llamar/colgar): arco grueso con puntas redondeadas. */
+    private void handset(Canvas c, RectF r, int k, int color, boolean down) {
+        float w = r.width() * 0.30f, hh = r.height() * 0.42f, y = r.centerY() + dy(k, r) + (down ? -hh * 0.1f : hh * 0.25f);
+        RectF o = new RectF(r.centerX() - w / 2, y - hh / 2, r.centerX() + w / 2, y + hh / 2);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(r.height() * 0.11f);
+        p.setColor(0x66000000);
+        c.save();
+        c.translate(0, r.height() * 0.03f);
+        c.drawArc(o, down ? 20 : 200, 140, false, p);
+        c.restore();
         p.setColor(color);
-        float w = r.width() * 0.28f, t = Math.max(3, r.height() * 0.07f);
-        c.drawRoundRect(r.centerX() - w / 2, r.centerY() - t / 2, r.centerX() + w / 2, r.centerY() + t / 2, t, t, p);
+        c.drawArc(o, down ? 20 : 200, 140, false, p);
+        p.setStrokeCap(Paint.Cap.BUTT);
+        p.setStyle(Paint.Style.FILL);
+    }
+
+    private void softBar(Canvas c, RectF r, int k) {
+        float w = r.width() * 0.26f, t = Math.max(3, r.height() * 0.07f), y = r.centerY() + dy(k, r);
+        p.setColor(0x66000000);
+        c.drawRoundRect(r.centerX() - w / 2, y - t / 2 + 2, r.centerX() + w / 2, y + t / 2 + 2, t, t, p);
+        p.setColor(0xFFE8EAED);
+        c.drawRoundRect(r.centerX() - w / 2, y - t / 2, r.centerX() + w / 2, y + t / 2, t, t, p);
     }
 
     @Override protected void onDraw(Canvas c) {
-        c.drawColor(BG);
         key(c, softL, Keys.SOFT_L);
-        bar(c, softL, TXT);
+        softBar(c, softL, Keys.SOFT_L);
         key(c, softR, Keys.SOFT_R);
-        bar(c, softR, TXT);
+        softBar(c, softR, Keys.SOFT_R);
         key(c, call, Keys.CALL);
-        bar(c, call, 0xFF3DDC84);
+        handset(c, call, Keys.CALL, 0xFF34D07A, false);
         key(c, end, Keys.END);
-        bar(c, end, 0xFFFF5252);
+        handset(c, end, Keys.END, 0xFFFF4D4D, true);
 
-        // Cruceta.
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(Keys.isDirection(pressed) ? KEY_ON : KEY);
-        c.drawCircle(cx, cy, rOuter, p);
-        p.setColor(SUBTXT);
-        float a = rOuter * 0.12f, m = (rOuter + rInner) / 2f;
-        tri(c, cx, cy - m, 0, -a);
-        tri(c, cx, cy + m, 0, a);
-        tri(c, cx - m, cy, -a, 0);
-        tri(c, cx + m, cy, a, 0);
-        p.setColor(pressed == Keys.OK ? KEY_ON : 0xFF1A1C20);
-        c.drawCircle(cx, cy, rInner, p);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(Math.max(2, rInner * 0.12f));
-        p.setColor(0xFFA7ADB3);
-        c.drawCircle(cx, cy, rInner, p);
-        p.setStyle(Paint.Style.FILL);
+        // Cruceta: una tecla basculante cuadrada con aro metálico y botón central.
+        RectF pad = new RectF(cx - rOuter, cy - rOuter * 0.92f, cx + rOuter, cy + rOuter * 0.92f);
+        boolean dirDown = Keys.isDirection(pressed);
+        Skin.key(c, pad, rOuter * 0.42f, dirDown, p);
+        p.setColor(0xFF9AA0A6);
+        float a = rOuter * 0.10f, m = rOuter * 0.74f, off = dirDown ? pad.height() * 0.02f : 0;
+        tri(c, cx, cy - m * 0.92f + off, 0, -a);
+        tri(c, cx, cy + m * 0.92f + off, 0, a);
+        tri(c, cx - m, cy + off, -a, 0);
+        tri(c, cx + m, cy + off, a, 0);
+        float ir = rInner * 1.15f;
+        RectF ok = new RectF(cx - ir, cy - ir * 0.9f, cx + ir, cy + ir * 0.9f);
+        Skin.key(c, ok, ir * 0.38f, pressed == Keys.OK, p);
+        float okOff = pressed == Keys.OK ? ok.height() * 0.02f : 0;
+        RectF ring = new RectF(ok.left + ir * 0.12f, ok.top + ir * 0.12f + okOff, ok.right - ir * 0.12f, ok.bottom - ir * 0.12f + okOff);
+        Skin.metalRing(c, ring, ir * 0.3f, Math.max(3f, ir * 0.16f), p);
 
         for (int i = 0; i < 12; i++) {
             RectF r = grid[i];
@@ -148,19 +166,25 @@ final class KeypadView extends View {
             String main = k == Keys.STAR ? "*" : (k == Keys.HASH ? "#" : String.valueOf(Keys.digit(k)));
             String sub = Keys.isDigit(k) ? SUB[Keys.digit(k)] : (k == Keys.STAR ? "+" : "");
             if (k == Keys.DIGIT0) sub = "_";
-            p.setTextSize(r.height() * 0.5f);
-            p.setColor(TXT);
+            p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            p.setTextSize(r.height() * 0.46f);
             float mw = p.measureText(main);
-            p.setTextSize(r.height() * 0.24f);
+            p.setTypeface(android.graphics.Typeface.DEFAULT);
+            p.setTextSize(r.height() * 0.22f);
             float sw = p.measureText(sub);
-            float x = r.centerX() - (mw + sw + 6) / 2f;
-            float base = r.centerY() + r.height() * 0.17f;
-            p.setTextSize(r.height() * 0.5f);
+            float x = r.centerX() - (mw + sw + 5) / 2f;
+            float base = r.centerY() + r.height() * 0.15f + dy(k, r);
             p.setTextAlign(Paint.Align.LEFT);
+            p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            p.setTextSize(r.height() * 0.46f);
+            p.setColor(0x99000000);
+            c.drawText(main, x, base + 2, p);
+            p.setColor(TXT);
             c.drawText(main, x, base, p);
-            p.setTextSize(r.height() * 0.24f);
+            p.setTypeface(android.graphics.Typeface.DEFAULT);
+            p.setTextSize(r.height() * 0.22f);
             p.setColor(SUBTXT);
-            c.drawText(sub, x + mw + 6, base, p);
+            c.drawText(sub, x + mw + 5, base, p);
         }
     }
 
